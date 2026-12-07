@@ -31,6 +31,8 @@ description: AutoPku - 自动获取PKU课程通知、完成作业、撰写笔记
 
 **Kimi Code CLI 用户**: 建议设置环境变量 `KIMI_CODE_CLI=1` 以启用 Kimi Agent Team 支持（或通过 `which kimi` 自动检测）。
 
+**Google Antigravity 用户**: 仓库已内置 `.agents/skills/autopku/SKILL.md`，在 Antigravity App / IDE / `agy` CLI 中将本项目作为工作区打开即可自动发现技能。如需在其他工作区全局生效，可在 `~/.gemini/config/skills.json` 的 `entries` 中添加 `<AutoPku路径>/.agents/skills`。多代理工具映射与终端沙箱规范详见 `sub-skills/runtime/antigravity.md`。
+
 ### 全局配置（可选）
 
 **文件位置**: `~/.claude/settings.json`
@@ -73,6 +75,12 @@ import shutil
 
 if os.environ.get("CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS"):
     RUNTIME = "claude"      # 使用 Agent() tool + SendMessage()
+elif (
+    os.environ.get("ANTIGRAVITY_AGENT") == "1" or
+    os.environ.get("ANTIGRAVITY_CONVERSATION_ID") is not None or
+    os.environ.get("ANTIGRAVITY_LS_ADDRESS") is not None
+):
+    RUNTIME = "antigravity" # 使用 invoke_subagent / send_message / run_workflow
 elif os.environ.get("CODEX") == "1":
     RUNTIME = "codex"       # 使用 native subagents
 elif os.environ.get("KIMI_CODE_CLI") == "1" or os.environ.get("KIMI") == "1" or shutil.which("kimi"):
@@ -128,6 +136,16 @@ for config in agent_configs:
         "name": config["name"],
         "prompt": config["task"],
         "description": config.get("description", "")
+    })
+
+# Google Antigravity 环境
+for config in agent_configs:
+    invoke_subagent({
+        "TypeName": "self",
+        "Role": config.get("description") or config["name"],
+        "Model": config.get("model", "inherit"),
+        "Workspace": "inherit",
+        "Prompt": config["task"]
     })
 
 # Kimi Code CLI 环境
@@ -193,7 +211,7 @@ pku3b init
 pku3b a ls
 ```
 
-**踩坑**: 直接管道输入会报错 "input device is not a TTY"。在 AutoPku 里不要生成 expect 脚本或明文密码文件，直接让用户在当前嵌入式 Kimi Code 终端回答 `pku3b init` 的交互提示。
+**踩坑**: 直接管道输入会报错 "input device is not a TTY"。在 AutoPku 里不要生成 expect 脚本或明文密码文件，直接让用户在当前嵌入式 Kimi Code 终端回答 `pku3b init` 的交互提示；在 Google Antigravity 中请引导用户在本地终端或 IDE 内置终端手动执行 `pku3b init`（并注意 `pku3b` 联网/凭证命令的沙箱边界，详见 `sub-skills/runtime/antigravity.md`）。
 
 ### 常用命令
 
@@ -239,9 +257,10 @@ pku3b s -d major show                   # 主修课程（可能返回302，作�
 
 | Runtime | 文件 | 说明 |
 |---------|------|------|
-| 环境检测 | `runtime/_detect.md` | 自动检测 Claude/Codex/Kimi/Fallback |
+| 环境检测 | `runtime/_detect.md` | 自动检测 Claude/Antigravity/Codex/Kimi/Fallback |
 | Agent 创建 | `runtime/create-agent.md` | 统一的跨平台 Agent 创建接口 |
 | Claude Team | `runtime/claude-team.md` | Claude Code Agent Team 语法 |
+| Antigravity | `runtime/antigravity.md` | Google Antigravity Subagent / Workflow 与沙箱适配 |
 | Codex Subagent | `runtime/codex-subagent.md` | Codex native subagent 语法 |
 | Kimi Team | `runtime/kimi-team.md` | Kimi Code CLI Agent Team 语法 |
 
@@ -273,7 +292,7 @@ pku3b s -d major show                   # 主修课程（可能返回302，作�
 
 完成作业前**必须**:
 1. 列出所有待交作业
-2. 使用 `AskUserQuestion` 让用户选择
+2. 使用 `AskUserQuestion`（在 Antigravity 中对应 `ask_question`）让用户选择
 3. 二次确认后才创建 Agent Team
 4. 渲染完成后询问是否提交
 
