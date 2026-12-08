@@ -9,6 +9,9 @@
 !/sub-skills/
 !/sub-skills/**/
 !/sub-skills/**/*
+!/.agents/
+!/.agents/**/
+!/.agents/**/*
 !/codex/
 !/codex/**/
 !/codex/**/*

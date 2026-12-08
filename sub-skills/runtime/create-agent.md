@@ -67,6 +67,23 @@ for task in task_list:
     })
 ```
 
+### Google Antigravity 环境
+
+详见 `sub-skills/runtime/antigravity.md`。同一轮并发调用多个 `invoke_subagent`，完成后等待系统自动唤醒（无需轮询）：
+
+```python
+for task in task_list:
+    invoke_subagent({
+        "TypeName": "self",
+        "Role": f"{task['course']} Agent",
+        "Model": task.get("model", "inherit"),
+        "Workspace": "inherit",
+        "Prompt": agent_template.format(**task)
+    })
+```
+
+大规模无交互批处理（如批量处理多份课件 PDF）也可使用 `run_workflow` 的 `parallel()` 编排。
+
 ### Codex 环境
 
 ```
@@ -121,3 +138,4 @@ agents = create_agents(
 2. 实际的 agent 创建语法由运行时环境决定
 3. 在 Codex 环境中，使用自然语言描述并行任务
 4. 在 Kimi 环境中，Agent 结果直接返回，无需额外消息通信机制
+5. 在 Antigravity 环境中，并发调用 `invoke_subagent` 后等待系统事件唤醒（不要轮询）；交互确认需在主代理使用 `ask_question` 完成

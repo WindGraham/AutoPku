@@ -166,6 +166,19 @@ for course in courses:
     })
 ```
 
+### Google Antigravity
+```python
+for course in courses:
+    invoke_subagent({
+        "TypeName": "self",
+        "Role": f"{course} Agent",
+        "Model": "flash",
+        "Workspace": "inherit",
+        "Prompt": ...
+    })
+# 并发发起后结束当前轮次，等待系统自动唤醒；需要追问时用 send_message
+```
+
 ### Codex
 ```
 请为以下课程并行创建 subagents：

@@ -27,7 +27,7 @@
 
 ### 第一步：把 Skill 扔给 Agentic AI
 
-打开 cc / codex / kimi code, 并告诉他：
+打开 cc / codex / kimi code / antigravity, 并告诉他：
 ```
 下载 https://github.com/ICUlizhi/AutoPku，并执行这个skill
 ```
@@ -69,7 +69,7 @@
 ##  Introduction
 
 
-本项目最初基于 Claude Code 的实验性 Agent Team 功能实现。现在仓库根目录 `skill.md` 内置了运行时检测，自动适配 Claude/Codex/Kimi
+本项目最初基于 Claude Code 的实验性 Agent Team 功能实现。现在仓库根目录 `skill.md` 内置了运行时检测，自动适配 Claude/Codex/Kimi/Antigravity（Antigravity 工作区支持通过 `.agents/skills/autopku/SKILL.md` 自动发现）。
 
 我没有选择自建一套 Agent 系统，而是将全部领域逻辑（教学网登录 via pku3b、PDF 解析策略、LaTeX 渲染管线、教学网提交协议等）内嵌在 skill 文件中。原因是：
 - **由一体化 Agentic RL 训练出的 Claude Code，工具调用被蒸馏回了模型参数，且涌现出了人类炼丹师想不到的pattern, 其内置的能力远优于手工搭建的 Agent 框架**。
